@@ -11,7 +11,7 @@ window.PORTFOLIO_DATA = {
     name: "Nawin Prasath S",
     shortName: "Nawin Prasath",
     initials: "NP",
-    headline: "Aspiring Data Engineer | AI & ML Engineer",
+    headline: "Aspiring Data Engineer & AI & ML Engineer",
     location: "Pattukottai, Thanjavur, Tamil Nadu",
     phone: "+91 8122451195",
     phoneHref: "tel:+918122451195",
@@ -41,7 +41,7 @@ window.PORTFOLIO_DATA = {
     // To link a static PDF file instead of the printable resume view,
     // place your PDF inside assets/ (e.g. "assets/Nawin_Prasath_Resume.pdf")
     // and set resumePdfUrl to that relative path.
-    resumePdfUrl: "",
+    resumePdfUrl: "resume.pdf",
     resumeFallbackUrl: "resume.html"
   },
 
@@ -137,6 +137,10 @@ window.PORTFOLIO_DATA = {
         {
           label: "Live Demo",
           url: "https://phishguard-ai-de8p.onrender.com"
+        },
+        {
+          label: "GitHub",
+          url: "https://github.com/nawinprasath/phishguard-ai"
         }
       ],
       bullets: [
@@ -150,7 +154,12 @@ window.PORTFOLIO_DATA = {
       title: "ResuMatch AI: Document Parsing & Matching Engine",
       subtitle: "Multi-format resume parser, skill taxonomy matcher, and automated reporting suite",
       tools: ["Python", "Flask", "spaCy", "Scikit-Learn"],
-      links: [],
+      links: [
+        {
+          label: "Live Demo",
+          url: "https://resumatch-ai-intelligent-resume-analyzer.onrender.com/"
+        }
+      ],
       bullets: [
         "Built a parser that extracts text from PDF, DOCX and TXT resumes (pdfplumber, python-docx) into skill data.",
         "Matched extracted skills against a 500+ skill taxonomy using spaCy and TF-IDF cosine similarity to produce a 0-100 match score with matched and missing skills.",
@@ -196,6 +205,18 @@ window.PORTFOLIO_DATA = {
     {
       issuer: "SmartBridge",
       title: "Google Cloud GenAI Foundations Workshop"
+    },
+    {
+      issuer: "Infosys Springboard",
+      title: "Big Data 301"
+    },
+    {
+      issuer: "Kodacy",
+      title: "Generative AI Certification"
+    },
+    {
+      issuer: "NoviTech",
+      title: "Artificial Intelligence MasterClass; Dynamic Dashboards in Excel"
     }
   ]
 };
