@@ -476,6 +476,11 @@ button {
   z-index: 1;
 }
 
+/* tighter top space so the hero starts right under the header */
+.hero.section {
+  padding-top: clamp(0.5rem, 1.2vw, 1rem);
+}
+
 /* Profile photo (inside the snapshot card) */
 .hero-photo {
   width: 152px;
