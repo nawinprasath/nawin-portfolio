@@ -302,92 +302,49 @@
   <script src="data/portfolio-data.js"></script>
   <script src="script.js"></script>
 
-  <script>
-    /* Live page background: slowly drifting data-network (nodes + links), fixed behind all content. */
-    (function () {
-      var canvas = document.querySelector(".bg-canvas");
-      if (!canvas || !canvas.getContext) return;
-      var ctx = canvas.getContext("2d");
-      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var w = 0, h = 0, nodes = [], raf = null;
-      var pointer = { x: -9999, y: -9999 };
-      var LINK = 140, POINTER_LINK = 170;
+<script>
+/* Live page background: data-pipeline flow (packets moving raw -> clean -> store), fixed behind all content. */
+(function(){
+var canvas=document.querySelector(".bg-canvas"),ctx=canvas.getContext("2d"),w,h,dpr;
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);}
+resize();addEventListener("resize",resize);
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function loop(ts){draw(ts/1000);if(!reduce)requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
 
-      function resize() {
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth;
-        h = window.innerHeight;
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        canvas.style.width = w + "px";
-        canvas.style.height = h + "px";
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        var count = Math.min(80, Math.round((w * h) / 17000));
-        nodes = [];
-        for (var i = 0; i < count; i++) {
-          nodes.push({
-            x: Math.random() * w,
-            y: Math.random() * h,
-            vx: (Math.random() - 0.5) * 0.32,
-            vy: (Math.random() - 0.5) * 0.32,
-            r: 1.4 + Math.random() * 1.7
-          });
-        }
-        if (reduce) draw();
-      }
-
-      function draw() {
-        ctx.clearRect(0, 0, w, h);
-        var i, j, a, b, dx, dy, d, alpha;
-        for (i = 0; i < nodes.length; i++) {
-          a = nodes[i];
-          for (j = i + 1; j < nodes.length; j++) {
-            b = nodes[j];
-            dx = a.x - b.x; dy = a.y - b.y;
-            d = Math.sqrt(dx * dx + dy * dy);
-            if (d < LINK) {
-              alpha = (1 - d / LINK) * 0.26;
-              ctx.strokeStyle = "rgba(56, 80, 70, " + alpha + ")";
-              ctx.lineWidth = 1;
-              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-            }
-          }
-          dx = a.x - pointer.x; dy = a.y - pointer.y;
-          d = Math.sqrt(dx * dx + dy * dy);
-          if (d < POINTER_LINK) {
-            alpha = (1 - d / POINTER_LINK) * 0.55;
-            ctx.strokeStyle = "rgba(176, 144, 78, " + alpha + ")";
-            ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(pointer.x, pointer.y); ctx.stroke();
-          }
-        }
-        for (i = 0; i < nodes.length; i++) {
-          a = nodes[i];
-          ctx.fillStyle = "rgba(91, 103, 72, 0.5)";
-          ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-
-      function step() {
-        for (var i = 0; i < nodes.length; i++) {
-          var n = nodes[i];
-          n.x += n.vx; n.y += n.vy;
-          if (n.x < 0 || n.x > w) n.vx *= -1;
-          if (n.y < 0 || n.y > h) n.vy *= -1;
-        }
-        draw();
-        raf = requestAnimationFrame(step);
-      }
-
-      window.addEventListener("mousemove", function (e) { pointer.x = e.clientX; pointer.y = e.clientY; });
-      document.addEventListener("mouseleave", function () { pointer.x = pointer.y = -9999; });
-
-      var t;
-      window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(resize, 150); });
-
-      resize();
-      if (!reduce) raf = requestAnimationFrame(step);
-    })();
-  </script>
+var LANES_WIDE=[0.16,0.32,0.5,0.68,0.84],LANES_NARROW=[0.2,0.5,0.8];
+function yAt(l,x,t){return h*l+Math.sin(x/w*Math.PI*2.2+l*9+t*0.25)*h*0.045+Math.sin(x/w*Math.PI*4-l*5-t*0.15)*h*0.012;}
+function colAt(p){return p<0.33?"176,144,78":(p<0.66?"127,140,106":"30,59,47");}
+function draw(t){
+ ctx.clearRect(0,0,w,h);
+ var lanes=w<700?LANES_NARROW:LANES_WIDE;
+ lanes.forEach(function(l,li){
+  ctx.beginPath();
+  for(var x=0;x<=w;x+=8){var y=yAt(l,x,t);if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+  ctx.strokeStyle="rgba(56,80,70,0.14)";ctx.lineWidth=1.2;ctx.stroke();
+  [0.22,0.5,0.78].forEach(function(s){
+   var nx=w*s,ny=yAt(l,nx,t);
+   ctx.beginPath();ctx.arc(nx,ny,5.5,0,7);ctx.fillStyle="rgba(249,245,236,0.95)";ctx.fill();
+   ctx.strokeStyle="rgba(91,103,72,0.5)";ctx.lineWidth=1.4;ctx.stroke();
+   ctx.beginPath();ctx.arc(nx,ny,1.8,0,7);ctx.fillStyle="rgba(91,103,72,0.7)";ctx.fill();
+  });
+  for(var k=0;k<4;k++){
+   var p=((t*(0.045+li*0.007)+k/4+li*0.13)%1);
+   var c=colAt(p);
+   for(var s=14;s>=0;s--){
+    var pp=p-s*0.004;if(pp<0)continue;
+    var tx=pp*w,ty=yAt(l,tx,t);
+    ctx.beginPath();ctx.arc(tx,ty,s===0?3.4:2.4-s*0.12,0,7);
+    ctx.fillStyle="rgba("+c+","+(s===0?0.95:0.32*(1-s/15))+")";ctx.fill();
+   }
+   var hx=p*w,hy=yAt(l,hx,t);
+   var g=ctx.createRadialGradient(hx,hy,0,hx,hy,16);
+   g.addColorStop(0,"rgba("+c+",0.35)");g.addColorStop(1,"rgba("+c+",0)");
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(hx,hy,16,0,7);ctx.fill();
+  }
+ });
+}
+})();
+</script>
 </body>
 </html>
