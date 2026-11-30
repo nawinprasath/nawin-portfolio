@@ -125,8 +125,8 @@ button {
 }
 
 .section-tinted {
-  background-color: var(--ivory-elevated);
-  background-image: linear-gradient(180deg, #fbf8f1 0%, #f1ebdd 100%);
+  background-color: transparent;
+  background-image: linear-gradient(180deg, rgba(251, 248, 241, 0.62) 0%, rgba(241, 235, 221, 0.62) 100%);
   border-top: 1px solid var(--border-subtle);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -456,7 +456,7 @@ button {
   background:
     radial-gradient(820px 460px at 88% 8%, rgba(127, 140, 106, 0.30), transparent 62%),
     radial-gradient(680px 420px at 4% 100%, rgba(200, 180, 138, 0.38), transparent 62%),
-    linear-gradient(180deg, #f9f5ec 0%, var(--ivory) 100%);
+    linear-gradient(180deg, rgba(249, 245, 236, 0.35) 0%, rgba(245, 240, 230, 0) 100%);
 }
 
 /* subtle dot grid that fades out toward the bottom of the hero */
@@ -1078,7 +1078,7 @@ button {
    ========================================================================== */
 .site-footer {
   border-top: 1px solid var(--border-subtle);
-  background-color: var(--ivory-elevated);
+  background-color: rgba(251, 248, 241, 0.85);
   padding-block: 1.75rem;
 }
 
@@ -1159,4 +1159,50 @@ button {
   .btn {
     transition: none;
   }
+}
+
+/* Live hero background: canvas network + slowly drifting glow */
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  top: -140px;
+  right: -120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(127, 140, 106, 0.30) 0%, transparent 68%);
+  pointer-events: none;
+  animation: hero-glow-drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes hero-glow-drift {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(-90px, 70px) scale(1.12); }
+  100% { transform: translate(-30px, 150px) scale(0.95); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero::after { animation: none; }
+}
+
+/* Page-wide live background (fixed canvas behind everything) */
+.bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.site-header,
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.site-header {
+  position: sticky;
+  z-index: 100;
 }
