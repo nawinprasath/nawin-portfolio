@@ -158,6 +158,10 @@ window.PORTFOLIO_DATA = {
         {
           label: "Live Demo",
           url: "https://resumatch-ai-intelligent-resume-analyzer.onrender.com/"
+        },
+        {
+          label: "GitHub",
+          url: "https://github.com/nawinprasath/-ResuMatch-AI---Intelligent-Resume-Analyzer-ATS-Optimizer"
         }
       ],
       bullets: [
@@ -172,7 +176,7 @@ window.PORTFOLIO_DATA = {
     {
       degree: "B.Tech, Artificial Intelligence & Data Science",
       institution: "St. Joseph's College of Engineering and Technology, Thanjavur",
-      detail: "CGPA: 7.77"
+      detail: "2027  |  CGPA: 7.77"
     },
     {
       degree: "Higher Secondary (HSC)",
